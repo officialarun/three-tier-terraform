@@ -1,0 +1,29 @@
+pipeline {
+  agent any
+  parameters {
+    choice(name: 'ENV', choices: ['dev','staging','prod'], description: 'Environment to deploy')
+  }
+  stages {
+    stage('Init') {
+      steps {
+        dir("environments/${params.ENV}") {
+          sh 'terraform init'
+        }
+      }
+    }
+    stage('Plan') {
+      steps {
+        dir("environments/${params.ENV}") {
+          sh 'terraform plan -var-file=terraform.tfvars'
+        }
+      }
+    }
+    stage('Apply') {
+      steps {
+        dir("environments/${params.ENV}") {
+          sh 'terraform apply -auto-approve -var-file=terraform.tfvars'
+        }
+      }
+    }
+  }
+}
